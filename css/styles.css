@@ -1,0 +1,771 @@
+:root {
+    --green: #173d32;
+    --green2: #245c49;
+    --mint: #eaf3ed;
+    --ink: #1d2924;
+    --muted: #718078;
+    --line: #e4eae5;
+    --bg: #f5f7f5;
+    --white: #fff;
+    --gold: #d8a94d;
+    --shadow: 0 10px 30px rgba(25, 55, 42, .06)
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif
+}
+
+.topbar {
+    height: 76px;
+    background: var(--green);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 max(24px, calc((100% - 1160px)/2));
+    gap: 20px
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    text-decoration: none;
+    font-weight: 750;
+    letter-spacing: .1px
+}
+
+.brand small {
+    display: block;
+    color: #c6d8ce;
+    font-size: 11px;
+    font-weight: 450
+}
+
+.brand-mark {
+    width: 38px;
+    height: 38px;
+    border: 1px solid #6c9581;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    background: #285544
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+
+.status {
+    font-size: 12px;
+    color: #c6d8ce
+}
+
+.container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 38px 24px 24px
+}
+
+.intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 20px;
+    margin-bottom: 24px
+}
+
+.eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 800;
+    color: var(--green2);
+    margin: 0 0 6px
+}
+
+h1 {
+    font-size: 30px;
+    line-height: 1.15;
+    margin: 0 0 7px;
+    letter-spacing: -.8px
+}
+
+h2 {
+    font-size: 19px;
+    margin: 0;
+    letter-spacing: -.3px
+}
+
+h3 {
+    font-size: 15px;
+    margin: 0 0 10px
+}
+
+.muted {
+    color: var(--muted);
+    margin: 0
+}
+
+.small {
+    font-size: 12px
+}
+
+.month-control {
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 165px
+}
+
+input {
+    font: inherit;
+    color: var(--ink);
+    background: white;
+    border: 1px solid #dce4dd;
+    border-radius: 9px;
+    padding: 10px 12px;
+    min-width: 0
+}
+
+input:focus {
+    outline: 2px solid #b6d4c2;
+    border-color: var(--green2)
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 16px
+}
+
+.metric {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    padding: 19px 20px;
+    box-shadow: var(--shadow);
+    min-height: 126px
+}
+
+.metric span,
+.price-box span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px
+}
+
+.metric strong {
+    display: block;
+    font-size: 27px;
+    letter-spacing: -.8px;
+    margin: 8px 0 2px;
+    font-variant-numeric: tabular-nums
+}
+
+.metric small {
+    color: var(--muted);
+    font-size: 11px
+}
+
+.metric-accent {
+    background: var(--green);
+    border-color: var(--green);
+    color: white
+}
+
+.metric-accent span,
+.metric-accent small {
+    color: #c8d9d0
+}
+
+.metric-accent strong {
+    color: #fff
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+    margin: 16px 0;
+    box-shadow: var(--shadow)
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px
+}
+
+.pill {
+    font-size: 11px;
+    color: #53645b;
+    background: #f0f4f1;
+    border-radius: 30px;
+    padding: 6px 10px;
+    white-space: nowrap
+}
+
+.pill-green {
+    background: var(--mint);
+    color: var(--green2)
+}
+
+.price-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px
+}
+
+.price-box {
+    background: #f7f9f7;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px
+}
+
+.price-box strong {
+    display: block;
+    font-size: 25px;
+    margin: 5px 0;
+    font-variant-numeric: tabular-nums
+}
+
+.price-box small {
+    font-size: 11px;
+    color: var(--muted)
+}
+
+.price-used {
+    background: #f0f6f1;
+    border-color: #d7e6db
+}
+
+.price-used strong {
+    color: var(--green2)
+}
+
+.note {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 12px 0 0
+}
+
+.chart {
+    height: 190px;
+    display: flex;
+    align-items: end;
+    gap: 5px;
+    padding: 12px 2px 0;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto
+}
+
+.bar-wrap {
+    height: 100%;
+    min-width: 22px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    align-items: center;
+    gap: 6px
+}
+
+.bar {
+    width: min(24px, 75%);
+    background: #8fb49d;
+    border-radius: 5px 5px 0 0;
+    min-height: 2px;
+    position: relative
+}
+
+.bar:hover {
+    background: var(--green2)
+}
+
+.bar-label {
+    font-size: 9px;
+    color: var(--muted);
+    white-space: nowrap
+}
+
+.bar-value {
+    font-size: 9px;
+    color: var(--muted)
+}
+
+.table-wrap {
+    overflow-x: auto
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px
+}
+
+th {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: var(--muted);
+    font-weight: 700;
+    padding: 10px;
+    border-bottom: 1px solid var(--line)
+}
+
+td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #eef1ee
+}
+
+td:nth-child(2) {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 24px
+}
+
+.btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 14px;
+    font: 650 12px inherit;
+    cursor: pointer;
+    white-space: nowrap
+}
+
+.btn-primary {
+    background: var(--green);
+    color: white
+}
+
+.btn-primary:hover {
+    background: var(--green2)
+}
+
+.btn-light {
+    background: #edf2ee;
+    color: var(--green);
+    border: 1px solid #dce5de
+}
+
+.btn-light:hover {
+    background: #e2ebe4
+}
+
+.btn-danger {
+    background: #fff0ed;
+    color: #a33d2d;
+    border: 1px solid #f1d2cc
+}
+
+.btn-mini {
+    padding: 6px 9px;
+    font-size: 11px;
+    margin-right: 4px
+}
+
+.hidden {
+    display: none !important
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: end
+}
+
+.form-grid label {
+    display: grid;
+    gap: 6px;
+    color: #53645b;
+    font-size: 12px;
+    font-weight: 650
+}
+
+.form-grid .wide {
+    grid-column: 1/-1
+}
+
+.form-actions {
+    display: flex;
+    gap: 8px
+}
+
+.subsection {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    margin-top: 22px
+}
+
+.button-row {
+    display: flex;
+    gap: 9px;
+    margin-top: 12px
+}
+
+.file-button {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer
+}
+
+.file-button input {
+    display: none
+}
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 2px;
+    color: var(--muted);
+    font-size: 11px
+}
+
+.toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    background: #1d2924;
+    color: white;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .2s;
+    z-index: 5
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0)
+}
+
+@media(max-width:850px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr)
+    }
+
+    .topbar {
+        padding: 0 18px
+    }
+
+    .status {
+        display: none
+    }
+}
+
+@media(max-width:560px) {
+    .container {
+        padding: 26px 14px
+    }
+
+    .topbar {
+        height: 66px;
+        padding: 0 14px
+    }
+
+    .brand {
+        font-size: 13px
+    }
+
+    .top-actions {
+        gap: 5px
+    }
+
+    .btn {
+        padding: 9px 10px;
+        font-size: 11px
+    }
+
+    .intro {
+        align-items: start;
+        flex-direction: column
+    }
+
+    .intro h1 {
+        font-size: 26px
+    }
+
+    .month-control {
+        width: 100%
+    }
+
+    .cards {
+        gap: 9px
+    }
+
+    .metric {
+        padding: 14px;
+        min-height: 112px
+    }
+
+    .metric strong {
+        font-size: 22px
+    }
+
+    .panel {
+        padding: 16px;
+        margin: 12px 0
+    }
+
+    .price-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px
+    }
+
+    .price-box {
+        padding: 12px
+    }
+
+    .price-box strong {
+        font-size: 20px
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr
+    }
+
+    .form-grid .wide {
+        grid-column: auto
+    }
+
+    .form-actions {
+        flex-wrap: wrap
+    }
+
+    footer {
+        flex-direction: column;
+        gap: 5px
+    }
+
+    .auth-col {
+        min-width: 115px
+    }
+}
+
+/* Precios SIGLEA dentro del tablero principal */
+
+.metric-prices {
+    background: #f0f6f1;
+    border-color: #d7e6db;
+}
+
+.metric-prices>span {
+    color: var(--green2);
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.metric-price-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.metric-price-row>div {
+    min-width: 0;
+}
+
+.metric-price-row strong {
+    display: block;
+    color: var(--green);
+    font-size: 19px;
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+}
+
+.metric-price-row small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* Gráfico de producción */
+
+.chart {
+    height: 220px;
+    align-items: end;
+    gap: 4px;
+}
+
+.bar-wrap {
+    min-width: 22px;
+}
+
+.bar {
+    background: #78a88a;
+    transition: height .25s ease;
+}
+
+.bar-empty {
+    background: #e5ebe6;
+}
+
+/* Calendario mensual */
+
+.calendar-weekdays,
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.calendar-weekdays {
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.calendar-weekdays span {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 750;
+    padding: 8px 0;
+}
+
+.calendar-day {
+    min-width: 0;
+    min-height: 105px;
+    padding: 9px 7px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.calendar-empty {
+    background: transparent;
+    border-color: transparent;
+}
+
+.calendar-day-number {
+    font-size: 13px;
+    font-weight: 750;
+    color: var(--ink);
+}
+
+.calendar-liters {
+    color: var(--green2);
+    font-size: 12px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.calendar-no-data {
+    color: #c4ccc6;
+    font-size: 12px;
+}
+
+.has-production {
+    background: #edf6ef;
+    border-color: #c9dfcf;
+}
+
+.calendar-today {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+}
+
+.calendar-edit,
+.calendar-add,
+.calendar-delete {
+    border: 0;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.calendar-edit {
+    background: #dcebe0;
+    color: var(--green);
+    padding: 4px;
+    margin-top: auto;
+}
+
+.calendar-add {
+    background: #edf2ee;
+    color: var(--green2);
+    width: 24px;
+    height: 23px;
+    margin-top: auto;
+}
+
+.calendar-delete {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: #fff0ed;
+    color: #a33d2d;
+    width: 21px;
+    height: 21px;
+    font-size: 14px;
+    line-height: 1;
+}
+
+@media(max-width:650px) {
+
+    .calendar-weekdays,
+    .calendar-grid {
+        gap: 3px;
+    }
+
+    .calendar-day {
+        min-height: 83px;
+        padding: 5px 3px;
+        border-radius: 7px;
+    }
+
+    .calendar-day-number {
+        font-size: 11px;
+    }
+
+    .calendar-liters {
+        font-size: 10px;
+    }
+
+    .calendar-edit {
+        font-size: 9px;
+        padding: 3px 1px;
+    }
+
+    .calendar-delete {
+        width: 17px;
+        height: 17px;
+        top: 2px;
+        right: 2px;
+    }
+
+    .metric-price-row {
+        grid-template-columns: 1fr;
+    }
+}
