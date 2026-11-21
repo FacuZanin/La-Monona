@@ -769,3 +769,251 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+/* =====================================
+   GRÁFICO LINEAL DE PRODUCCIÓN DIARIA
+===================================== */
+
+.chart {
+    height: 250px;
+    display: block;
+    padding: 12px 0 0;
+    border-bottom: 0;
+    overflow: visible;
+}
+
+.chart-line-container {
+    position: relative;
+    width: 100%;
+    height: 230px;
+}
+
+.chart-line-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    touch-action: pan-y;
+}
+
+.chart-point {
+    cursor: pointer;
+    transition: r .15s ease;
+    outline: none;
+}
+
+.chart-point:hover,
+.chart-point:focus {
+    r: 12;
+    stroke: #d8a94d;
+    stroke-width: 5;
+}
+
+.chart-point-hit {
+    cursor: pointer;
+}
+
+.chart-tooltip {
+    position: absolute;
+    top: 5px;
+    transform: translateX(-50%);
+    z-index: 2;
+    min-width: 130px;
+    padding: 10px 13px;
+    background: var(--green);
+    color: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .16);
+    text-align: center;
+    pointer-events: none;
+}
+
+.chart-tooltip strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.chart-tooltip span {
+    display: block;
+    font-size: 15px;
+    font-weight: 750;
+    margin-top: 3px;
+}
+
+.chart-empty {
+    min-height: 220px;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+@media(max-width:560px) {
+    .chart {
+        height: 225px;
+        padding-top: 8px;
+    }
+
+    .chart-line-container {
+        height: 210px;
+    }
+
+    .chart-tooltip {
+        min-width: 115px;
+        padding: 8px 10px;
+    }
+
+    .chart-tooltip span {
+        font-size: 14px;
+    }
+}
+
+/* =====================================
+   VERSIONES DEL GRAFICO
+===================================== */
+
+/* Desktop: conserva las barras */
+
+.chart {
+    height: 250px;
+    display: flex;
+    align-items: end;
+    padding: 12px 2px 0;
+    overflow: hidden;
+}
+
+.chart-desktop {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: end;
+    gap: 4px;
+}
+
+.chart-desktop .bar-wrap {
+    height: 100%;
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    align-items: center;
+    gap: 6px;
+}
+
+.chart-desktop .bar {
+    width: min(24px, 75%);
+    background: #78a88a;
+    border-radius: 5px 5px 0 0;
+    min-height: 2px;
+}
+
+.chart-desktop .bar-empty {
+    background: #e5ebe6;
+}
+
+.chart-desktop .bar-value {
+    font-size: 9px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.chart-desktop .bar-label {
+    font-size: 9px;
+    color: var(--muted);
+}
+
+/* El gráfico lineal queda oculto en desktop */
+
+.chart-mobile {
+    display: none;
+}
+
+/* =====================================
+   VERSION MOVIL
+===================================== */
+
+@media(max-width:650px) {
+
+    .chart {
+        display: block;
+        height: 225px;
+        padding: 8px 0 0;
+        overflow: visible;
+    }
+
+    .chart-desktop {
+        display: none;
+    }
+
+    .chart-mobile {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .chart-line-container {
+        position: relative;
+        width: 100%;
+        height: 210px;
+    }
+
+    .chart-line-svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        touch-action: pan-y;
+    }
+
+    .chart-point {
+        cursor: pointer;
+        pointer-events: none;
+    }
+
+    .chart-point-hit {
+        cursor: pointer;
+        pointer-events: all;
+    }
+
+    .chart-tooltip {
+        position: absolute;
+        top: 5px;
+        transform: translateX(-50%);
+        z-index: 2;
+        min-width: 115px;
+        padding: 8px 10px;
+        background: var(--green);
+        color: white;
+        border-radius: 10px;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, .16);
+        text-align: center;
+        pointer-events: none;
+    }
+
+    .chart-tooltip strong {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: capitalize;
+    }
+
+    .chart-tooltip span {
+        display: block;
+        font-size: 14px;
+        font-weight: 750;
+        margin-top: 3px;
+    }
+
+    .chart-empty {
+        min-height: 210px;
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        font-size: 13px;
+        text-align: center;
+    }
+}

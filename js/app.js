@@ -170,16 +170,17 @@
     const values = {};
 
     rows.forEach(x => {
-      values[Number(x.production_date.slice(-2))] =
-        Number(x.liters);
+      const day = Number(x.production_date.slice(-2));
+      values[day] = Number(x.liters);
     });
 
-    const max = Math.max(
-      ...Object.values(values),
-      1
-    );
+    const max = Math.max(...Object.values(values), 1);
 
-    chart.innerHTML = Array.from(
+    // =====================================
+    // GRÁFICO DE BARRAS PARA DESKTOP
+    // =====================================
+
+    const desktopChart = Array.from(
       { length: daysInMonth },
       (_, i) => {
         const day = i + 1;
@@ -206,6 +207,189 @@
       `;
       }
     ).join('');
+
+    // =====================================
+    // GRÁFICO LINEAL PARA CELULARES
+    // =====================================
+
+    const points = Object.entries(values)
+      .map(([day, liters]) => ({
+        day: Number(day),
+        liters
+      }))
+      .sort((a, b) => a.day - b.day);
+
+    if (!points.length) {
+      chart.innerHTML = `
+      <div class="chart-empty">
+        No hay producción cargada para este mes.
+      </div>
+    `;
+      return;
+    }
+
+    const width = 1000;
+    const height = 220;
+    const left = 45;
+    const right = 100;
+    const top = 20;
+    const bottom = 35;
+
+    const usableWidth = width - left - right;
+    const usableHeight = height - top - bottom;
+
+    const x = day =>
+      left + ((day - 1) / Math.max(daysInMonth - 1, 1)) * usableWidth;
+
+    const y = liters =>
+      top + usableHeight - (liters / max) * usableHeight;
+
+    const linePoints = points
+      .map(p => `${x(p.day)},${y(p.liters)}`)
+      .join(' ');
+
+    // Líneas horizontales y escala de litros
+    const grid = [0, 0.25, 0.5, 0.75, 1].map(value => {
+      const gy = top + usableHeight - value * usableHeight;
+      const liters = max * value;
+
+      return `
+      <line
+        x1="${left}"
+        y1="${gy}"
+        x2="${width - right}"
+        y2="${gy}"
+        stroke="#e4eae5"
+        stroke-width="1"
+        stroke-dasharray="4 5"
+      />
+
+      <text
+        x="${width - 12}"
+        y="${gy + 5}"
+        text-anchor="end"
+        fill="#718078"
+        font-size="17"
+      >${fmt(liters)}</text>
+    `;
+    }).join('');
+
+    // Días visibles en el eje horizontal
+    const labels = Array.from(
+      { length: daysInMonth },
+      (_, i) => i + 1
+    ).filter(day =>
+      day === 1 ||
+      day % 5 === 0 ||
+      day === daysInMonth
+    ).map(day => `
+    <text
+      x="${x(day)}"
+      y="${height - 8}"
+      text-anchor="middle"
+      fill="#718078"
+      font-size="17"
+    >${day}</text>
+  `).join('');
+
+    // Puntos interactivos
+    const circles = points.map(p => `
+    <circle
+      class="chart-point"
+      cx="${x(p.day)}"
+      cy="${y(p.liters)}"
+      r="9"
+      fill="#245c49"
+      stroke="#ffffff"
+      stroke-width="4"
+    />
+
+    <circle
+      class="chart-point-hit"
+      data-day="${p.day}"
+      data-liters="${p.liters}"
+      cx="${x(p.day)}"
+      cy="${y(p.liters)}"
+      r="22"
+      fill="transparent"
+    />
+  `).join('');
+
+    chart.innerHTML = `
+    <div class="chart-desktop">
+      ${desktopChart}
+    </div>
+
+    <div class="chart-mobile">
+      <div class="chart-line-container">
+        <svg
+          class="chart-line-svg"
+          viewBox="0 0 ${width} ${height}"
+          preserveAspectRatio="none"
+          role="group"
+          aria-label="Producción diaria del mes"
+        >
+          ${grid}
+
+          <polyline
+            points="${linePoints}"
+            fill="none"
+            stroke="#78a88a"
+            stroke-width="5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          ${labels}
+          ${circles}
+        </svg>
+
+        <div class="chart-tooltip hidden" id="chartTooltip">
+          <strong id="chartTooltipDate"></strong>
+          <span id="chartTooltipLiters"></span>
+        </div>
+      </div>
+    </div>
+  `;
+
+    // =====================================
+    // INFORMACIÓN AL TOCAR UN PUNTO
+    // =====================================
+
+    const tooltip = $('chartTooltip');
+    const tooltipDate = $('chartTooltipDate');
+    const tooltipLiters = $('chartTooltipLiters');
+    const container = chart.querySelector('.chart-line-container');
+
+    chart.querySelectorAll('.chart-point-hit').forEach(point => {
+      point.addEventListener('click', () => {
+        const day = Number(point.dataset.day);
+        const liters = Number(point.dataset.liters);
+
+        const date = `${m}-${String(day).padStart(2, '0')}`;
+
+        const formattedDate = new Intl.DateTimeFormat('es-AR', {
+          day: 'numeric',
+          month: 'long'
+        }).format(new Date(`${date}T12:00:00`));
+
+        tooltipDate.textContent = formattedDate;
+        tooltipLiters.textContent = `${fmt(liters)} litros`;
+
+        const rect = container.getBoundingClientRect();
+        const pointRect = point.getBoundingClientRect();
+
+        const pointX =
+          pointRect.left - rect.left + pointRect.width / 2;
+
+        tooltip.style.left = `${Math.max(
+          65,
+          Math.min(pointX, rect.width - 65)
+        )}px`;
+
+        tooltip.classList.remove('hidden');
+      });
+    });
   }
 
 
