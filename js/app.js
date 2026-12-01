@@ -55,21 +55,34 @@
     if (error) toast(error.message);
   }
   async function logout() { await supabase.auth.signOut(); session = null; updateAuth(); await loadData() }
+
+
   function updateAuth() {
-    const yes = !!session;
+    const authorizedEmails = [
+      'oskrquiroga@gmail.com',
+      'facundozanin@gmail.com'
+    ];
 
-    $('loginBtn').classList.toggle('hidden', yes);
-    $('logoutBtn').classList.toggle('hidden', !yes);
+    const email = session?.user?.email?.toLowerCase() || '';
+    const authorized = authorizedEmails.includes(email);
+    const loggedIn = !!session;
 
-    // Calendario y gestión solamente para usuarios autenticados
-    $('privatePanel').classList.toggle('hidden', !yes);
+    $('loginBtn').classList.toggle('hidden', loggedIn);
+    $('logoutBtn').classList.toggle('hidden', !loggedIn);
+
+    // Calendario y gestión privada solamente para usuarios autorizados
+    $('privatePanel').classList.toggle('hidden', !authorized);
 
     $('connection').textContent = supabase
-      ? (yes
-        ? 'Conectado · ' + (session.user.email || 'Google')
-        : 'Datos públicos · solo lectura')
+      ? (authorized
+        ? 'Conectado · ' + email
+        : loggedIn
+          ? 'Acceso de solo lectura · ' + email
+          : 'Datos públicos · solo lectura')
       : 'Modo de configuración';
   }
+
+
   async function loadData() {
     if (!supabase) { render(); return }
     const [p, r] = await Promise.all([
