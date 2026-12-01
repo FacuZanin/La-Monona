@@ -40,7 +40,7 @@
     $('monthPicker').addEventListener('change', render);
     $('loginBtn').onclick = login; $('logoutBtn').onclick = logout;
     $('productionForm').onsubmit = saveProduction; $('priceForm').onsubmit = savePrice;
-    $('cancelEdit').onclick = resetProductionForm; $('exportJson').onclick = exportJson; $('importJson').onchange = importJson;
+    $('cancelEdit').onclick = resetProductionForm; $('exportJson').onclick = exportJson; $('exportExcel').onclick = exportExcel; $('importJson').onchange = importJson;
     if (!configured()) { $('connection').textContent = 'Falta configurar Supabase'; $('connection').classList.add('warning'); render(); return; }
     supabase = window.supabase.createClient(window.TAMBO_CONFIG.SUPABASE_URL, window.TAMBO_CONFIG.SUPABASE_ANON_KEY);
     const { data: { session: s } } = await supabase.auth.getSession(); session = s;
@@ -176,10 +176,13 @@
     $('recordsCount').textContent = `${rows.length} registros`;
 
     drawCalendar(rows, m, daysInMonth);
+
+    // Comparación mensual e historial de ganancias
+    renderMonthlyComparison();
+    renderEarningsHistory();
   }
   function drawChart(rows, m, daysInMonth) {
     const chart = $('chart');
-
     const values = {};
 
     rows.forEach(x => {
@@ -189,55 +192,41 @@
 
     const max = Math.max(...Object.values(values), 1);
 
-    // =====================================
-    // GRÁFICO DE BARRAS PARA DESKTOP
-    // =====================================
-
-    const desktopChart = Array.from(
-      { length: daysInMonth },
-      (_, i) => {
-        const day = i + 1;
-        const liters = values[day] || 0;
-
-        const height = liters > 0
-          ? Math.max(3, liters / max * 130)
-          : 2;
-
-        return `
-        <div class="bar-wrap"
-             title="${day}: ${fmt(liters)} litros">
-
-          <span class="bar-value">
-            ${liters > 0 ? fmt(liters) : ''}
-          </span>
-
-          <div class="bar ${liters === 0 ? 'bar-empty' : ''}"
-               style="height:${height}px">
-          </div>
-
-          <span class="bar-label">${day}</span>
-        </div>
-      `;
-      }
-    ).join('');
-
-    // =====================================
-    // GRÁFICO LINEAL PARA CELULARES
-    // =====================================
-
     const points = Object.entries(values)
-      .map(([day, liters]) => ({
-        day: Number(day),
-        liters
-      }))
+      .map(([day, liters]) => ({ day: Number(day), liters }))
       .sort((a, b) => a.day - b.day);
+
+    const maximum = points.length ? Math.max(...points.map(p => p.liters)) : 0;
+    const minimum = points.length ? Math.min(...points.map(p => p.liters)) : 0;
+    const maxPoint = points.find(p => p.liters === maximum);
+    const minPoint = points.find(p => p.liters === minimum);
+
+    // Desktop: conserva las barras y destaca los extremos.
+    const desktopChart = Array.from({ length: daysInMonth }, (_, i) => {
+      const day = i + 1;
+      const liters = values[day] || 0;
+      const isMaximum = !!maxPoint && day === maxPoint.day;
+      const isMinimum = !!minPoint && day === minPoint.day;
+      const barHeight = liters > 0 ? Math.max(3, liters / max * 130) : 2;
+      const extremeLabel = isMaximum
+        ? `<span class="bar-extreme-label">MÁX.</span>`
+        : isMinimum
+          ? `<span class="bar-extreme-label">MÍN.</span>`
+          : '';
+      return `
+        <div class="bar-wrap ${isMaximum ? 'bar-maximum' : ''} ${isMinimum ? 'bar-minimum' : ''}"
+             title="${day}: ${fmt(liters)} litros${isMaximum ? ' · máximo' : ''}${isMinimum ? ' · mínimo' : ''}">
+          ${extremeLabel}
+          <span class="bar-value">${liters > 0 ? fmt(liters) : ''}</span>
+          <div class="bar ${liters === 0 ? 'bar-empty' : ''}" style="height:${barHeight}px"></div>
+          <span class="bar-label">${day}</span>
+        </div>`;
+    }).join('');
 
     if (!points.length) {
       chart.innerHTML = `
-      <div class="chart-empty">
-        No hay producción cargada para este mes.
-      </div>
-    `;
+        <div class="chart-empty">No hay producción cargada para este mes.</div>
+        <div class="chart-desktop">${desktopChart}</div>`;
       return;
     }
 
@@ -247,127 +236,83 @@
     const right = 100;
     const top = 20;
     const bottom = 35;
-
     const usableWidth = width - left - right;
     const usableHeight = height - top - bottom;
 
-    const x = day =>
-      left + ((day - 1) / Math.max(daysInMonth - 1, 1)) * usableWidth;
+    // Escala vertical dinámica: se acerca a los valores reales en vez de empezar en cero.
+    const minValue = Math.min(...points.map(p => p.liters));
+    const maxValue = Math.max(...points.map(p => p.liters));
+    const spread = maxValue - minValue;
+    const padding = Math.max(spread * 0.22, maxValue * 0.04, 10);
+    const scaleMin = Math.max(0, minValue - padding);
+    const scaleMax = maxValue + padding;
+    const scaleRange = Math.max(scaleMax - scaleMin, 1);
 
-    const y = liters =>
-      top + usableHeight - (liters / max) * usableHeight;
+    const x = day => left + ((day - 1) / Math.max(daysInMonth - 1, 1)) * usableWidth;
+    const y = liters => top + usableHeight - ((liters - scaleMin) / scaleRange) * usableHeight;
 
-    const linePoints = points
-      .map(p => `${x(p.day)},${y(p.liters)}`)
-      .join(' ');
+    const linePoints = points.map(p => `${x(p.day)},${y(p.liters)}`).join(' ');
 
-    // Líneas horizontales y escala de litros
-    const grid = [0, 0.25, 0.5, 0.75, 1].map(value => {
-      const gy = top + usableHeight - value * usableHeight;
-      const liters = max * value;
-
+    // Cuadrícula y escala de litros a la derecha.
+    const grid = [0, 1, 2, 3, 4].map(index => {
+      const ratio = index / 4;
+      const gy = top + usableHeight - ratio * usableHeight;
+      const liters = scaleMin + ratio * scaleRange;
       return `
-      <line
-        x1="${left}"
-        y1="${gy}"
-        x2="${width - right}"
-        y2="${gy}"
-        stroke="#e4eae5"
-        stroke-width="1"
-        stroke-dasharray="4 5"
-      />
-
-      <text
-        x="${width - 12}"
-        y="${gy + 5}"
-        text-anchor="end"
-        fill="#718078"
-        font-size="17"
-      >${fmt(liters)}</text>
-    `;
+        <line x1="${left}" y1="${gy}" x2="${width - right}" y2="${gy}"
+          stroke="#e4eae5" stroke-width="1" stroke-dasharray="4 5" />
+        <text x="${width - 12}" y="${gy + 5}" text-anchor="end"
+          fill="#718078" font-size="17">${fmt(liters)}</text>`;
     }).join('');
 
-    // Días visibles en el eje horizontal
-    const labels = Array.from(
-      { length: daysInMonth },
-      (_, i) => i + 1
-    ).filter(day =>
-      day === 1 ||
-      day % 5 === 0 ||
-      day === daysInMonth
-    ).map(day => `
-    <text
-      x="${x(day)}"
-      y="${height - 8}"
-      text-anchor="middle"
-      fill="#718078"
-      font-size="17"
-    >${day}</text>
-  `).join('');
+    const labels = Array.from({ length: daysInMonth }, (_, i) => i + 1)
+      .filter(day => day === 1 || day % 5 === 0 || day === daysInMonth)
+      .map(day => `
+        <text x="${x(day)}" y="${height - 8}" text-anchor="middle"
+          fill="#718078" font-size="17">${day}</text>`).join('');
 
-    // Puntos interactivos
-    const circles = points.map(p => `
-    <circle
-      class="chart-point"
-      cx="${x(p.day)}"
-      cy="${y(p.liters)}"
-      r="9"
-      fill="#245c49"
-      stroke="#ffffff"
-      stroke-width="4"
-    />
+    // Etiquetas de máximo y mínimo, sin agregar círculos visibles a la línea.
+    const extremeLabels = [
+      { point: maxPoint, label: 'MÁX.', offset: -13 },
+      { point: minPoint, label: 'MÍN.', offset: 25 }
+    ].map(item => {
+      if (!item.point) return '';
+      const px = x(item.point.day);
+      const py = y(item.point.liters);
+      const labelY = Math.max(14, Math.min(height - 12, py + item.offset));
+      const valueText = `${item.label} ${fmt(item.point.liters)} L`;
+      return `
+        <text x="${px}" y="${labelY}" text-anchor="middle"
+          fill="${item.label === 'MÁX.' ? '#24734a' : '#b34d45'}"
+          font-size="17" font-weight="700"
+          paint-order="stroke" stroke="#ffffff" stroke-width="5"
+          stroke-linejoin="round">${valueText}</text>`;
+    }).join('');
 
-    <circle
-      class="chart-point-hit"
-      data-day="${p.day}"
-      data-liters="${p.liters}"
-      cx="${x(p.day)}"
-      cy="${y(p.liters)}"
-      r="22"
-      fill="transparent"
-    />
-  `).join('');
+    // Solo áreas transparentes para poder tocar cada día; no se dibujan círculos visibles.
+    const hitTargets = points.map(p => `
+      <circle class="chart-point-hit" data-day="${p.day}" data-liters="${p.liters}"
+        cx="${x(p.day)}" cy="${y(p.liters)}" r="22" fill="transparent" />`).join('');
 
     chart.innerHTML = `
-    <div class="chart-desktop">
-      ${desktopChart}
-    </div>
-
-    <div class="chart-mobile">
-      <div class="chart-line-container">
-        <svg
-          class="chart-line-svg"
-          viewBox="0 0 ${width} ${height}"
-          preserveAspectRatio="none"
-          role="group"
-          aria-label="Producción diaria del mes"
-        >
-          ${grid}
-
-          <polyline
-            points="${linePoints}"
-            fill="none"
-            stroke="#78a88a"
-            stroke-width="5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-
-          ${labels}
-          ${circles}
-        </svg>
-
-        <div class="chart-tooltip hidden" id="chartTooltip">
-          <strong id="chartTooltipDate"></strong>
-          <span id="chartTooltipLiters"></span>
+      <div class="chart-desktop">${desktopChart}</div>
+      <div class="chart-mobile">
+        <div class="chart-line-container">
+          <svg class="chart-line-svg" viewBox="0 0 ${width} ${height}"
+            preserveAspectRatio="none" role="group" aria-label="Producción diaria del mes">
+            ${grid}
+            <polyline points="${linePoints}" fill="none" stroke="#78a88a"
+              stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            ${extremeLabels}
+            ${labels}
+            ${hitTargets}
+          </svg>
+          <div class="chart-tooltip hidden" id="chartTooltip">
+            <strong id="chartTooltipDate"></strong>
+            <span id="chartTooltipLiters"></span>
+          </div>
         </div>
-      </div>
-    </div>
-  `;
-
-    // =====================================
-    // INFORMACIÓN AL TOCAR UN PUNTO
-    // =====================================
+      </div>`;
 
     const tooltip = $('chartTooltip');
     const tooltipDate = $('chartTooltipDate');
@@ -378,33 +323,126 @@
       point.addEventListener('click', () => {
         const day = Number(point.dataset.day);
         const liters = Number(point.dataset.liters);
-
         const date = `${m}-${String(day).padStart(2, '0')}`;
-
         const formattedDate = new Intl.DateTimeFormat('es-AR', {
-          day: 'numeric',
-          month: 'long'
+          day: 'numeric', month: 'long'
         }).format(new Date(`${date}T12:00:00`));
-
         tooltipDate.textContent = formattedDate;
         tooltipLiters.textContent = `${fmt(liters)} litros`;
 
         const rect = container.getBoundingClientRect();
         const pointRect = point.getBoundingClientRect();
-
-        const pointX =
-          pointRect.left - rect.left + pointRect.width / 2;
-
-        tooltip.style.left = `${Math.max(
-          65,
-          Math.min(pointX, rect.width - 65)
-        )}px`;
-
+        const pointX = pointRect.left - rect.left + pointRect.width / 2;
+        tooltip.style.left = `${Math.max(65, Math.min(pointX, rect.width - 65))}px`;
         tooltip.classList.remove('hidden');
       });
     });
   }
 
+  // Calcula el resumen de un mes con la misma fórmula usada en el tablero.
+  function monthlySummary(monthKey) {
+    const rows = productions.filter(x => x.production_date?.startsWith(monthKey));
+    const total = rows.reduce((sum, row) => sum + Number(row.liters || 0), 0);
+    const days = new Date(Number(monthKey.slice(0, 4)), Number(monthKey.slice(5, 7)), 0).getDate();
+    const average = rows.length ? total / rows.length : 0;
+    const estimated = rows.length ? average * days : 0;
+    const priceMonth = prevMonth(monthKey);
+    const priceRow = prices.find(x => String(x.month).slice(0, 7) === priceMonth);
+    const commissionLiters = estimated * 0.005;
+    const earnings = priceRow && rows.length ? commissionLiters * Number(priceRow.price) : null;
+    return { month: monthKey, rows, total, daysLoaded: rows.length, average, estimated,
+      priceMonth, price: priceRow ? Number(priceRow.price) : null, commissionLiters, earnings };
+  }
+
+  function monthlyKeys() {
+    return [...new Set(productions.map(x => String(x.production_date).slice(0, 7)))].sort().reverse();
+  }
+
+  function comparisonValue(current, previous, suffix = 'L') {
+    const difference = current - previous;
+    const percentage = previous === 0 ? null : (difference / previous) * 100;
+    const sign = difference > 0 ? '+' : '';
+    return `${sign}${fmt(difference)} ${suffix}${percentage === null ? '' : ` (${sign}${fmt(percentage)}%)`}`;
+  }
+
+  function renderMonthlyComparison() {
+    const currentKey = selectedMonth();
+    const previousKey = prevMonth(currentKey);
+    const current = monthlySummary(currentKey);
+    const previous = monthlySummary(previousKey);
+
+    const metric = (label, currentValue, previousValue, suffix = 'L') => {
+      const delta = current.daysLoaded && previous.daysLoaded
+        ? comparisonValue(currentValue, previousValue, suffix)
+        : (current.daysLoaded ? 'Aún no hay mes anterior para comparar' : 'Sin datos del mes');
+      return `<article class="comparison-card">
+        <span>${label}</span>
+        <strong>${fmt(currentValue)} ${suffix}</strong>
+        <small>Mes anterior: ${fmt(previousValue)} ${suffix}</small>
+        <small class="comparison-delta">Variación: ${delta}</small>
+      </article>`;
+    };
+
+    $('monthlyComparison').innerHTML = [
+      metric('Producción acumulada', current.total, previous.total),
+      metric('Promedio diario', current.average, previous.average),
+      metric('Producción mensual estimada', current.estimated, previous.estimated)
+    ].join('');
+    $('comparisonPeriod').textContent = `${monthName(currentKey)} vs. ${monthName(previousKey)}`;
+  }
+
+  function renderEarningsHistory() {
+    const summaries = monthlyKeys().map(monthlySummary);
+    const body = $('earningsHistoryBody');
+    if (!summaries.length) {
+      body.innerHTML = '<tr><td colspan="6" class="empty">Todavía no hay producción registrada.</td></tr>';
+      $('earningsHistoryTotal').textContent = '—';
+      return;
+    }
+
+    body.innerHTML = summaries.map(item => `
+      <tr>
+        <td>${escapeHtml(monthName(item.month))}</td>
+        <td>${fmt(item.total)} L</td>
+        <td>${fmt(item.estimated)} L</td>
+        <td>${item.price === null ? 'Sin precio' : money(item.price)}</td>
+        <td>${fmt(item.commissionLiters)} L</td>
+        <td>${item.earnings === null ? 'Sin precio SIGLEA' : money(item.earnings)}</td>
+      </tr>`).join('');
+
+    const accumulated = summaries.reduce((sum, item) => sum + (item.earnings ?? 0), 0);
+    const hasAnyEarnings = summaries.some(item => item.earnings !== null);
+    $('earningsHistoryTotal').textContent = hasAnyEarnings ? money(accumulated) : 'Faltan precios SIGLEA';
+  }
+
+  function exportExcel() {
+    if (!window.XLSX) return toast('No se pudo cargar el módulo de Excel. Recargá la página e intentá nuevamente.');
+    const summaries = monthlyKeys().map(monthlySummary);
+    const productionRows = [...productions]
+      .sort((a, b) => a.production_date.localeCompare(b.production_date))
+      .map(x => ({ Fecha: x.production_date, 'Litros producidos': Number(x.liters) }));
+    const monthlyRows = summaries.map(x => ({
+      Mes: x.month,
+      'Días cargados': x.daysLoaded,
+      'Producción total (L)': Number(x.total.toFixed(2)),
+      'Promedio diario (L)': Number(x.average.toFixed(2)),
+      'Producción estimada (L)': Number(x.estimated.toFixed(2)),
+      'Mes del precio SIGLEA': x.priceMonth,
+      'Precio SIGLEA ($/L)': x.price,
+      'Comisión equivalente (L)': Number(x.commissionLiters.toFixed(2)),
+      'Ganancia estimada ($)': x.earnings === null ? null : Number(x.earnings.toFixed(2))
+    }));
+    const priceRows = [...prices]
+      .sort((a, b) => String(a.month).localeCompare(String(b.month)))
+      .map(x => ({ Mes: String(x.month).slice(0, 7), 'Precio nacional ($/L)': Number(x.price), Fuente: x.source || '' }));
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(productionRows), 'Produccion diaria');
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(monthlyRows), 'Resumen mensual');
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(priceRows), 'Precios SIGLEA');
+    XLSX.writeFile(workbook, `informe-tambo-${monthNow}.xlsx`);
+    toast('Archivo Excel generado.');
+  }
 
   function drawCalendar(rows, m, daysInMonth) {
     const calendar = $('calendarGrid');

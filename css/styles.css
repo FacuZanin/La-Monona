@@ -1017,3 +1017,79 @@ footer {
         text-align: center;
     }
 }
+
+/* Comparación mensual e historial de ganancias */
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.comparison-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #f7f9f7;
+}
+
+.comparison-card span,
+.comparison-card small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.comparison-card strong {
+    display: block;
+    margin: 7px 0 5px;
+    color: var(--green);
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+}
+
+.comparison-card small + small {
+    margin-top: 5px;
+}
+
+.comparison-delta {
+    color: var(--green2) !important;
+    font-weight: 700;
+}
+
+.history-total {
+    margin-top: 14px;
+    padding: 13px 15px;
+    border-radius: 10px;
+    background: #f0f6f1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.history-total span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.history-total strong {
+    color: var(--green);
+    font-size: 19px;
+}
+
+@media(max-width:700px) {
+    .comparison-grid {
+        grid-template-columns: 1fr;
+    }
+    .comparison-card {
+        padding: 13px;
+    }
+    .comparison-card strong {
+        font-size: 20px;
+    }
+    .history-total {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

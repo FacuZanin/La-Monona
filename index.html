@@ -1,341 +1,160 @@
 <!doctype html>
 <html lang="es">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173d32">
   <title>Control del Tambo</title>
-
   <link rel="stylesheet" href="css/styles.css">
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="js/config.js"></script>
   <script defer src="js/app.js"></script>
 </head>
-
 <body>
-
-  <!-- ENCABEZADO -->
   <header class="topbar">
-
     <a class="brand" href="./">
       <span class="brand-mark">T</span>
-      <span>
-        Control del Tambo
-        <small>Germania · Buenos Aires</small>
-      </span>
+      <span>Control del Tambo<small>Germania · Buenos Aires</small></span>
     </a>
-
     <div class="top-actions">
       <span id="connection" class="status">Conectando…</span>
-
-      <button id="loginBtn" class="btn btn-light">
-        Ingresar con Google
-      </button>
-
-      <button id="logoutBtn" class="btn btn-light hidden">
-        Cerrar sesión
-      </button>
+      <button id="loginBtn" class="btn btn-light">Ingresar con Google</button>
+      <button id="logoutBtn" class="btn btn-light hidden">Cerrar sesión</button>
     </div>
-
   </header>
 
-
   <main class="container">
-
-    <!-- RESUMEN -->
     <section class="intro">
-
       <div>
         <p class="eyebrow">TABLERO DE PRODUCCIÓN</p>
         <h1>Resumen del tambo</h1>
-        <p class="muted" id="periodLabel">
-          Producción y estimación de ingresos
-        </p>
+        <p class="muted" id="periodLabel">Producción y estimación de ingresos</p>
       </div>
-
       <div class="month-control">
         <label for="monthPicker">Mes consultado</label>
         <input type="month" id="monthPicker">
       </div>
-
     </section>
 
-
-    <!-- INDICADORES -->
     <section class="cards">
-
       <article class="metric">
         <span>Producción del mes</span>
         <strong id="monthLiters">—</strong>
         <small id="daysCount">Días cargados: —</small>
       </article>
-
       <article class="metric">
         <span>Promedio diario</span>
         <strong id="dailyAverage">—</strong>
         <small>Sobre los días cargados</small>
       </article>
-
       <article class="metric">
         <span>Producción mensual estimada</span>
         <strong id="estimatedMonthLiters">—</strong>
         <small>Proyección del mes completo</small>
       </article>
-
       <article class="metric metric-prices">
         <span>Precios SIGLEA nacional</span>
-
         <div class="metric-price-row">
-
-          <div>
-            <small>Mes a cobrar</small>
-            <strong id="previousPrice">$ —</strong>
-            <small id="previousPriceMonth">Sin dato</small>
-          </div>
-
-          <div>
-            <small>Mes actual</small>
-            <strong id="currentPrice">$ —</strong>
-            <small id="currentPriceMonth">Sin dato</small>
-          </div>
-
+          <div><small>Mes a cobrar</small><strong id="previousPrice">$ —</strong><small id="previousPriceMonth">Sin dato</small></div>
+          <div><small>Mes actual</small><strong id="currentPrice">$ —</strong><small id="currentPriceMonth">Sin dato</small></div>
         </div>
       </article>
-
     </section>
 
-
-    <!-- ESTIMACIÓN DE COMISIÓN -->
     <section class="panel price-panel">
-
       <div class="section-heading">
-
-        <div>
-          <p class="eyebrow">REFERENCIA DE LIQUIDACIÓN</p>
-          <h2>Estimación de nuestra comisión</h2>
-        </div>
-
+        <div><p class="eyebrow">REFERENCIA DE LIQUIDACIÓN</p><h2>Estimación de nuestra comisión</h2></div>
         <span class="pill">0,5%</span>
-
       </div>
-
       <div class="price-grid">
-
-        <div class="price-box">
-          <span>0,5% de los litros estimados</span>
-          <strong id="commissionLiters">— L</strong>
-          <small>Litros equivalentes a nuestra comisión</small>
-        </div>
-
-        <div class="price-box price-used">
-          <span>Ganancia estimada (0,5%)</span>
-          <strong id="commission">$ —</strong>
-          <small>Calculada con el precio SIGLEA del mes a cobrar</small>
-        </div>
-
+        <div class="price-box"><span>0,5% de los litros estimados</span><strong id="commissionLiters">— L</strong><small>Litros equivalentes a nuestra comisión</small></div>
+        <div class="price-box price-used"><span>Ganancia estimada (0,5%)</span><strong id="commission">$ —</strong><small>Calculada con el precio SIGLEA del mes a cobrar</small></div>
       </div>
-
-      <p class="note" id="priceNote">
-        La estimación utiliza la producción mensual proyectada
-        y el precio SIGLEA del mes anterior.
-      </p>
-
+      <p class="note" id="priceNote">La estimación utiliza la producción mensual proyectada y el precio SIGLEA del mes anterior.</p>
     </section>
 
-
-    <!-- GRÁFICO DE PRODUCCIÓN -->
     <section class="panel">
-
       <div class="section-heading">
-
-        <div>
-          <p class="eyebrow">EVOLUCIÓN</p>
-          <h2>Producción diaria</h2>
-        </div>
-
-        <span class="pill" id="chartTotal">— litros</span>
-
+        <div><p class="eyebrow">COMPARACIÓN</p><h2>Comparación mensual</h2></div>
+        <span class="pill" id="comparisonPeriod">—</span>
       </div>
-
-      <div id="chart" class="chart" aria-label="Gráfico de producción diaria">
-      </div>
-
+      <div id="monthlyComparison" class="comparison-grid"></div>
+      <p class="note">Si el mes consultado todavía está en curso, la producción acumulada se compara con el total del mes anterior. El promedio diario y la proyección ayudan a contextualizar esa diferencia.</p>
     </section>
 
+    <section class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">EVOLUCIÓN</p><h2>Producción diaria</h2></div>
+        <span class="pill" id="chartTotal">— litros</span>
+      </div>
+      <div id="chart" class="chart" aria-label="Gráfico de producción diaria"></div>
+    </section>
 
-    <!-- SECCIONES PRIVADAS: SOLO CON SESIÓN INICIADA -->
+    <section class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">LIQUIDACIONES</p><h2>Historial de ganancias estimadas</h2></div>
+        <span class="pill">Comisión del 0,5%</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mes</th><th>Producción</th><th>Estimada</th><th>Precio SIGLEA</th><th>0,5% litros</th><th>Ganancia estimada</th></tr></thead>
+          <tbody id="earningsHistoryBody"><tr><td colspan="6" class="empty">Cargando historial…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="history-total"><span>Total acumulado de ganancias estimadas</span><strong id="earningsHistoryTotal">—</strong></div>
+      <p class="note">Cada mes utiliza el precio SIGLEA del mes anterior. Los importes son estimaciones y dependen de los días de producción cargados.</p>
+    </section>
+
     <div id="privatePanel" class="hidden">
-
-
-      <!-- CALENDARIO DE PRODUCCIÓN -->
       <section class="panel">
-
         <div class="section-heading">
-
-          <div>
-            <p class="eyebrow">MOVIMIENTOS</p>
-            <h2>Calendario de producción</h2>
-          </div>
-
-          <span class="pill" id="recordsCount">
-            0 registros
-          </span>
-
+          <div><p class="eyebrow">MOVIMIENTOS</p><h2>Calendario de producción</h2></div>
+          <span class="pill" id="recordsCount">0 registros</span>
         </div>
-
-
-        <!-- DÍAS DE LA SEMANA -->
-        <div class="calendar-weekdays">
-          <span>Lun</span>
-          <span>Mar</span>
-          <span>Mié</span>
-          <span>Jue</span>
-          <span>Vie</span>
-          <span>Sáb</span>
-          <span>Dom</span>
-        </div>
-
-
-        <!-- DÍAS DEL MES -->
+        <div class="calendar-weekdays"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
         <div id="calendarGrid" class="calendar-grid"></div>
-
-
-        <p class="note">
-          Los días con producción muestran los litros registrados.
-          Podés seleccionar un día para editarlo o eliminarlo.
-        </p>
-
+        <p class="note">Los días con producción muestran los litros registrados. Podés seleccionar un día para editarlo o eliminarlo.</p>
       </section>
 
-
-      <!-- GESTIÓN PRIVADA -->
       <section id="editorPanel" class="panel">
-
         <div class="section-heading">
-
-          <div>
-            <p class="eyebrow">GESTIÓN PRIVADA</p>
-            <h2>Cargar o corregir producción</h2>
-          </div>
-
-          <span class="pill pill-green">
-            Sesión iniciada
-          </span>
-
+          <div><p class="eyebrow">GESTIÓN PRIVADA</p><h2>Cargar o corregir producción</h2></div>
+          <span class="pill pill-green">Sesión autorizada</span>
         </div>
-
-
-        <!-- CARGA DE PRODUCCIÓN -->
         <form id="productionForm" class="form-grid">
-
           <input type="hidden" id="editingDate">
-
-          <label>
-            Fecha
-            <input type="date" id="productionDate" required>
-          </label>
-
-          <label>
-            Litros producidos
-            <input type="number" id="liters" min="0.01" step="0.01" placeholder="Ej. 3250" required>
-          </label>
-
+          <label>Fecha<input type="date" id="productionDate" required></label>
+          <label>Litros producidos<input type="number" id="liters" min="0.01" step="0.01" placeholder="Ej. 3250" required></label>
           <div class="form-actions">
-
-            <button class="btn btn-primary" type="submit" id="saveProduction">
-              Guardar registro
-            </button>
-
-            <button class="btn btn-light hidden" type="button" id="cancelEdit">
-              Cancelar edición
-            </button>
-
+            <button class="btn btn-primary" type="submit" id="saveProduction">Guardar registro</button>
+            <button class="btn btn-light hidden" type="button" id="cancelEdit">Cancelar edición</button>
           </div>
-
         </form>
 
-
-        <!-- PRECIOS SIGLEA -->
         <div class="subsection">
-
           <h3>Precios SIGLEA</h3>
-
-          <p class="muted small">
-            Ingresá el precio nacional publicado para cada mes.
-            La página conserva los valores históricos.
-            La conexión automática queda preparada para una fuente
-            de datos estructurada, si SIGLEA/OCLA ofrece un endpoint
-            estable y accesible.
-          </p>
-
+          <p class="muted small">Ingresá el precio nacional publicado para cada mes. La página conserva los valores históricos. La conexión automática queda preparada para una fuente de datos estructurada, si SIGLEA/OCLA ofrece un endpoint estable y accesible.</p>
           <form id="priceForm" class="form-grid">
-
-            <label>
-              Mes del precio
-              <input type="month" id="priceMonth" required>
-            </label>
-
-            <label>
-              Precio nacional ($/litro)
-              <input type="number" id="priceValue" min="0.01" step="0.0001" placeholder="Ej. 550.25" required>
-            </label>
-
-            <label class="wide">
-              Fuente o enlace de publicación
-              <input type="url" id="priceSource" placeholder="https://…">
-            </label>
-
-            <div class="form-actions">
-
-              <button class="btn btn-primary" type="submit">
-                Guardar precio
-              </button>
-
-            </div>
-
+            <label>Mes del precio<input type="month" id="priceMonth" required></label>
+            <label>Precio nacional ($/litro)<input type="number" id="priceValue" min="0.01" step="0.0001" placeholder="Ej. 550.25" required></label>
+            <label class="wide">Fuente o enlace de publicación<input type="url" id="priceSource" placeholder="https://…"></label>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Guardar precio</button></div>
           </form>
-
         </div>
 
-
-        <!-- RESPALDO JSON -->
         <div class="subsection">
-
-          <h3>Respaldo JSON</h3>
-
-          <p class="muted small">
-            Exportá producción y precios o importá un respaldo
-            generado por esta aplicación.
-          </p>
-
+          <h3>Exportar y respaldar información</h3>
+          <p class="muted small">El Excel incluye tres hojas: producción diaria, resumen mensual con ganancias estimadas y precios SIGLEA. El JSON sirve como respaldo para volver a importar los datos.</p>
           <div class="button-row">
-
-            <button class="btn btn-light" id="exportJson" type="button">
-              Exportar JSON
-            </button>
-
-            <label class="btn btn-light file-button">
-              Importar JSON
-
-              <input type="file" id="importJson" accept="application/json,.json">
-            </label>
-
+            <button class="btn btn-primary" id="exportExcel" type="button">Exportar a Excel</button>
+            <button class="btn btn-light" id="exportJson" type="button">Exportar JSON</button>
+            <label class="btn btn-light file-button">Importar JSON<input type="file" id="importJson" accept="application/json,.json"></label>
           </div>
-
         </div>
-
       </section>
-
     </div>
-
   </main>
-
-
-  <!-- MENSAJES -->
   <div id="toast" class="toast" role="status"></div>
-
 </body>
-
 </html>
